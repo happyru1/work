@@ -1,0 +1,16 @@
+{
+  "name": "班主任 · 数学老师工作台",
+  "short_name": "班主任工作台",
+  "description": "高中班主任与数学老师的随身工作台：待办、课表、花名册、考勤、成绩与云同步",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f6fb",
+  "theme_color": "#2f6df0",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
