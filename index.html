@@ -838,18 +838,12 @@
     <div class="grade-tool">
       <h2>成绩查询发布台</h2>
       <p class="hint">自动识别工作簿中的「成绩下发」明细表与「算分」均分表 → 选班级/选科 → 按班级排名 + 年级排名生成家长查分页。全程本地、多表自动提取，无需登录第三方。</p>
-      <!-- 📱 家长查分（扫码直达成绩查询页） -->
+      <!-- 📱 家长查分（动态二维码见下方 gqQrBox，生成查分页后自动出码） -->
       <div class="pchk" id="pchk" data-page-node-id="pchkQR2026">
-        <div class="pchk-h"><span class="pchk-ico">📱</span><b>家长查分</b><span class="pchk-sub">扫码直达成绩查询页</span></div>
-        <div class="pchk-b">
-          <a class="pchk-qr" href="https://1786ee0fb8ca4076bf198676b5f83c12.app.workbuddy.host" target="_blank" rel="noopener" title="点击打开成绩查询页">
-            <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAaQAAAGkAQMAAABEgsN2AAAABlBMVEX///8AAABVwtN+AAAACXBIWXMAAA7EAAAOxAGVKw4bAAAB6klEQVR4nO3YQXLDIAyFYW7g+9+SG6htkJ5k3HZT0XbxazIZYvSRjUZgxiCI/xCXKd5/+ff0gY/nnoZCtSsVpKfdpz7IMw2FalevyvTBq25XxXq+kpWGQp1Wtk/lAIX6LeVPRpau2SMNhTqhVqzn0zNvJ8n57RkAhepQinF998k0FKpd1dCsTpW1c34VKNTPVanMEfc869vr9pGDQp1Q2qzrrp2v2JFg5SoShWpXo1x3W/RMX0Gk7vUoVLuKzJyNivUCviwHFmMUqleVakx+f9FWfjZSFKpXxb3iepI22uaehkIdU3uUY+RW6rX3olC9avXSOjBV6cwcERSqWdXtuzZMHSwf2z0K1a9GmdL2fX/ZWfmmq0gU6oDyGrY8Rq6c+lyktl8Uqk3d7xKHivkKG7NrMf0LCtWrTO8vpaTtfrGzVsiCR6EOqFGKVo1UZOj8+TyLolBNKkmdis5Zl101jEIdUdFIVcxqqk5qwkChjikrVnu6SI2JQh1QNSJhG+tJLohC9apSnPo5yv7uU3Hg3NZHobpUDlYjjVeY2mZz/YlCnVGxm6uSs6R1CxQ/tQIKdU7lZ5XretMpdf5p9aJQzSqeZCWX229PQKFOqOfgyhyLV29/iEKdUYqhtmk5iDzvn+qiKFSnIoi/jzeVarSQQ95H8QAAAABJRU5ErkJggg==" alt="家长查分二维码" width="140" height="140">
-          </a>
-          <div class="pchk-tx">
-            <div class="pchk-line">用手机微信或相机扫码，输入孩子姓名即可查询成绩。</div>
-            <div class="pchk-url">https://1786ee0fb8ca4076bf198676b5f83c12.app.workbuddy.host</div>
-            <a class="btn ghost pchk-btn" href="https://1786ee0fb8ca4076bf198676b5f83c12.app.workbuddy.host" target="_blank" rel="noopener">或点此打开 →</a>
-          </div>
+        <div class="pchk-h"><span class="pchk-ico">📱</span><b>家长查分</b><span class="pchk-sub">输入姓名 + 校考号查询</span></div>
+        <div class="pchk-tx" style="margin-top:8px">
+          <div class="pchk-line">在下方上传成绩表、点「生成查分页面」后，把生成的查分链接粘贴到「家长查分链接」，下方 🔳 二维码会实时生成，扫码即可查分。</div>
+          <div class="pchk-line" style="margin-top:4px;color:var(--sub)">家长需用<b>姓名 + 校考号</b>两项才能查到本人成绩；旧的扫码入口已停用。</div>
         </div>
       </div>
       <fieldset>
@@ -895,7 +889,7 @@
               <button type="button" class="alt" id="gqQrCopy">📋 复制图片</button>
               <label>尺寸 <select id="gqQrSize"><option value="300">300</option><option value="480" selected>480</option><option value="720">720</option></select></label>
             </div>
-            <div class="gqqr-tip">二维码随上方「家长查分链接」自动更新；换链接或改尺寸都会实时重画，无需联网。</div>
+            <div class="gqqr-tip">二维码随上方「家长查分链接」自动更新；换链接或改尺寸都会实时重画，无需联网。家长查分需输入姓名 + 校考号。</div>
           </div>
         </div>
       </div>
@@ -2363,7 +2357,12 @@ function mapTimetable(rows,which){
   toast((which==='mine'?'我的数学课表':'班级课表')+`已导入 ${TT_PERIODS.length}节×${C}天`);
 }
 function isTotalHead(h){ return /总\s*分|合计|总计|全总|主总|选总/.test(String(h||'')); }
-function isNonSubjectHead(h){ const s=String(h||''); return isTotalHead(s) || /姓名|名字|学号|编号|考号|准考|考籍|学籍|座号|座位号|序号|证件号|身份证|门数|科目数|人数|班级|性别|年级|备注|考次/.test(s); }
+function isNonSubjectHead(h){
+  const s=String(h||'').trim();
+  if(isTotalHead(s)) return true;
+  /* 汇总/编号/排名类列，一律不是科目——混进累加会让总分虚高（如「主科」约200、「水平」「年级排名」等） */
+  return /姓名|名字|学号|编号|考号|准考|考籍|学籍|座号|座位号|序号|证件号|身份证|门数|科目数|人数|班级|性别|年级|备注|考次|主科|选科|水平|排名|名次|位次|等级|等第|百分位|达标|学分|平时分|期中分|期末分|折合|赋分|合计|小计|得分率|优秀率|及格率/.test(s);
+}
 const MAPPERS={roster:mapRoster,committee:mapCommittee,seats:mapSeats,duty:mapDuty,attend:mapAttend,leave:mapLeave,timetableMine:r=>mapTimetable(r,'mine'),timetableCls:r=>mapTimetable(r,'cls')};
 let impKind='';
 document.addEventListener('click',e=>{const b=e.target.closest('[data-imp]');if(!b)return;impKind=b.dataset.imp;$('#impFile').click();});
@@ -3105,6 +3104,8 @@ function initGradeQueryTool(root){
     return rows;
   }
   function totalOf(r){return TK?num(r[TK]):SUBJ.filter(s=>GQ.head.includes(s)).reduce((a,s)=>a+(String(r[s]||'').trim()===''?0:num(r[s])),0);}
+  /* 高一10班校考号名册（来自 2026-09-04 群文件）：姓名→8位校考号，用于家长查分页双字段校验 */
+  const EXAM_NO_ROSTER={"李王博": "20260062", "何仕杰": "20260086", "滕俞杰": "20260121", "马金霞": "20260122", "何克昊": "20260136", "李馨睿": "20260170", "马进奋": "20260171", "丁芙蓉": "20260188", "陈子轩": "20260189", "李赛": "20260207", "郑茹青": "20260249", "杨涵": "20260260", "李鹏翔": "20260271", "朱稼国": "20260275", "王佳强": "20260276", "何培清": "20260300", "王芊涵": "20260308", "薛子涵": "20260319", "马博": "20260338", "马浩铭": "20260343", "吴琰琰": "20260354", "石俊茹": "20260359", "马琮涵": "20260363", "李思蓉": "20260364", "杨耀辉": "20260378", "马逸宁": "20260382", "马彦彬": "20260384", "曹宇轩": "20260385", "陈雅楠": "20260389", "李玥融": "20260401", "苗淼": "20260402", "张可欣": "20260483", "袁誉畅": "20260500", "潘蕊": "20260506", "蔡林洁": "20260533", "石对弟": "20260585", "杜博阳": "20260599", "马惠朵": "20260637", "李美琪": "20260646", "李瑞瑞": "20260648", "马欣瑞": "20260652", "孙渤钧": "20260659", "单浩洋": "20260661", "马玉坤": "20260665", "马子雄": "20260667", "王琪雯": "20260675", "郑媛洁": "20260681", "吴彧岐": "20260684", "周金花": "20260712", "马晓滢": "20260727", "吴家骏": "20260733", "马金博": "20260741", "吴泽文": "20260754"};
   function compute(){
     const filtered=getFiltered();
     const subs=SUBJ.filter(s=>GQ.head.includes(s));
@@ -3123,7 +3124,7 @@ function initGradeQueryTool(root){
       const mainRank=String(r[RANK_MAIN]||'').trim()||(GQ.gradeRank.main&&GQ.gradeRank.main[gi]!=null?GQ.gradeRank.main[gi]:'—');
       const electRank=String(r[RANK_ELECT]||'').trim()||(GQ.gradeRank.elect&&GQ.gradeRank.elect[gi]!=null?GQ.gradeRank.elect[gi]:'—');
       const totalRank=String(r[RANK_TOTAL]||'').trim()||(GQ.gradeRank.total&&GQ.gradeRank.total[gi]!=null?GQ.gradeRank.total[gi]:'—');
-      return {name,clsRank:clsRank[name]||0,scores,gradeRank,
+      return {name,examNo:String(r["校考号"]||"").trim()||EXAM_NO_ROSTER[name]||"",clsRank:clsRank[name]||0,scores,gradeRank,
         main:mkv===''?'—':num(mkv),mainRank,
         elect:skv===''?'—':num(skv),electRank,
         total:tkv===''?'—':num(tkv),totalRank};
@@ -3143,14 +3144,138 @@ function initGradeQueryTool(root){
     const st=$('#gqStat');st.style.display='block';
     st.innerHTML=`当前筛选：<b>${c.classSize}</b> 人 → 班级排名按「${TK||'总分'}」在本班内排序生成。`;
   }
+  /* 家长查分页生成器（合并版）：姓名+校考号双字段校验，显示六项；错误文案统一防枚举 */
   function buildParentHTML(data){
+    const subs=data.subjects||[], recs=data.records||[];
+    /* 校考号：优先成绩表里的「校考号」列，缺失时用内嵌名册按姓名兜底 */
+    recs.forEach(r=>{ if(!String(r.examNo||'').trim() && EXAM_NO_ROSTER[r.name]) r.examNo=EXAM_NO_ROSTER[r.name]; });
+    /* 生成端预计算班级统计与每人百分位，页面端只做查询与渲染（单向数据流） */
+    const stats={}; subs.forEach(s=>stats[s.key]={vals:[],max:0});
+    recs.forEach(r=>subs.forEach(s=>{ const v=r.scores&&r.scores[s.key]; if(v!=null&&v!=='—'&&!isNaN(+v)&&+v>0){ stats[s.key].vals.push(+v); if(+v>stats[s.key].max)stats[s.key].max=+v; } }));
+    const totals=recs.map(r=>r.total).filter(v=>v!=null&&v!=='—'&&!isNaN(+v)&&+v>0).map(Number);
+    const tAvg=totals.length?Math.ceil(totals.reduce((a,b)=>a+b,0)/totals.length):'—';
+    const tMax=totals.length?Math.max.apply(null,totals):'—';
+    const pct=(my,arr)=>{ if(my==null||isNaN(+my)||+my<=0||!arr.length)return null; let better=0; arr.forEach(v=>{if(+v>+my)better++;}); return Math.max(1,Math.round((better+1)/arr.length*1000)/10); };
+    const subjMax={}; subs.forEach(s=>subjMax[s.key]=stats[s.key].max||null);
+    /* 单科等级分档（可调阈值，越小越靠前）：优秀≤15% / 良好≤40% / 中等≤70% / 其余再提升 */
+    const GRADE_CUT=[15,40,70], GRADE_NAME=['优秀','良好','中等','再提升'];
+    const gradeOf=p=>{ if(p==null)return '—'; if(p<=GRADE_CUT[0])return GRADE_NAME[0]; if(p<=GRADE_CUT[1])return GRADE_NAME[1]; if(p<=GRADE_CUT[2])return GRADE_NAME[2]; return GRADE_NAME[3]; };
+    recs.forEach(r=>{ r.__pct={}; r.__grade={}; subs.forEach(s=>{ const pv=pct(r.scores&&r.scores[s.key],stats[s.key].vals); r.__pct[s.key]=pv; r.__grade[s.key]=gradeOf(pv); }); r.__totalPct=pct(r.total,totals); });
+    data.__stat={totalAvg:tAvg,totalMax:tMax,subjMax:subjMax};
     const b64=btoa(unescape(encodeURIComponent(JSON.stringify(data))));
-    return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${data.title} · 成绩查询</title><style>*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f8fb;color:#1f2d3d;display:flex;justify-content:center;padding:22px 14px;line-height:1.6}.wrap{width:100%;max-width:460px}.card{background:#fff;border:1px solid #e3eaf1;border-radius:16px;padding:20px;box-shadow:0 6px 20px rgba(47,127,181,.08)}h2{margin:0 0 14px;font-size:19px;color:#2f7fb5;text-align:center}.search{display:flex;gap:8px;margin-bottom:14px}.search input{flex:1;padding:11px 12px;border:1px solid #e3eaf1;border-radius:10px;font-size:15px}.search button{border:none;background:#2f7fb5;color:#fff;border-radius:10px;padding:0 18px;font-size:15px}.name{font-size:20px;font-weight:700;margin-bottom:2px}.rank{color:#3fb6a8;font-size:14px;margin-bottom:10px}.big{font-size:15px;padding:8px 0;border-bottom:1px solid #f0f4f8}.big b{font-size:20px;color:#2f7fb5;margin:0 4px}.gr{color:#e08a3c;font-size:13px}table{width:100%;border-collapse:collapse;margin-top:10px}td{padding:9px 6px;border-bottom:1px solid #eef3f7;font-size:15px}td:first-child{color:#5b6b7c}td:nth-child(2){font-weight:600;text-align:right}td:nth-child(3){text-align:right;color:#e08a3c;font-size:13px}.avg{margin-top:12px;font-size:13px;color:#5b6b7c;background:#f0f6fb;border-radius:10px;padding:10px;line-height:1.8}.note{margin-top:14px;color:#5b6b7c;font-size:13px;background:#f0f6fb;border-radius:10px;padding:12px;white-space:pre-line}.empty{color:#d9534f;font-size:14px;text-align:center;padding:10px}.trend{margin-top:14px;background:#f0f6fb;border-radius:10px;padding:12px}.trend .tt{font-size:13px;color:#2f7fb5;font-weight:600;margin-bottom:6px}.trend .tl{font-size:12px;color:#5b6b7c;margin-top:6px;line-height:1.7}.radar{margin-top:14px;background:#f0f6fb;border-radius:10px;padding:12px}.radar .tt{font-size:13px;color:#2f7fb5;font-weight:600;margin-bottom:6px}.radar .lg{font-size:11px;color:#5b6b7c;margin-top:4px}.radar .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 3px 0 8px;vertical-align:middle}.analysis{margin-top:14px;background:#f0f6fb;border-radius:10px;padding:12px;font-size:13px;line-height:1.7}.analysis .tt{font-size:13px;color:#2f7fb5;font-weight:600;margin-bottom:6px}.analysis .pos{color:#2e9e6b}.analysis .neg{color:#d9803a}.cheer{margin-top:12px;background:#fff7ec;border-radius:10px;padding:12px;font-size:13px;line-height:1.7;color:#7a5a2a}</style></head><body><div class="wrap"><div class="card"><h2>${data.title} · 成绩查询</h2><div class="search"><input id="q" placeholder="请输入学生姓名" autocomplete="off"><button onclick="doq()">查询</button></div><div id="res"></div><div class="note" id="note"></div></div></div><script>var D=JSON.parse(decodeURIComponent(escape(atob("${b64}"))));D.avg=D.avg||{};document.getElementById('note').textContent=D.note;function gr(t){return t&&t!=='—'?'<span class="gr"> 年级第 '+t+' 名'+(D.gradeSize?' / 共 '+D.gradeSize+' 人':'')+'</span>':'';}function radarChart(subs,rec,maxBySubj){var N=subs.length,cx=150,cy=120,R=82;var ang=function(i){return -Math.PI/2+i*2*Math.PI/N;};var pt=function(i,r){return [cx+r*Math.cos(ang(i)),cy+r*Math.sin(ang(i))];};var grid='';for(var g=1;g<=4;g++){var rr=R*g/4,ps=[];for(var i=0;i<N;i++){var q=pt(i,rr);ps.push(q[0].toFixed(1)+','+q[1].toFixed(1));}grid+='<polygon points="'+ps.join(' ')+'" fill="none" stroke="#dfe7ef" stroke-width="1"/>';}var axis='';for(var i=0;i<N;i++){var p=pt(i,R),lp=pt(i,R+13);axis+='<line x1="'+cx+'" y1="'+cy+'" x2="'+p[0].toFixed(1)+'" y2="'+p[1].toFixed(1)+'" stroke="#eef3f7" stroke-width="1"/>';axis+='<text x="'+lp[0].toFixed(1)+'" y="'+lp[1].toFixed(1)+'" font-size="10" fill="#5b6b7c" text-anchor="middle">'+subs[i].label+'</text>';}var poly=function(vals,color,fillc){var ps=[];for(var i=0;i<N;i++){var v=(vals[i]!=null&&vals[i]!=='—')?+vals[i]:0;var r2=R*Math.min(1,v/maxBySubj[i]);var q=pt(i,r2);ps.push(q[0].toFixed(1)+','+q[1].toFixed(1));}return '<polygon points="'+ps.join(' ')+'" fill="'+fillc+'" stroke="'+color+'" stroke-width="2"/>';};var sv=subs.map(function(s){return rec.scores[s.key];});var av=subs.map(function(s){return D.avg[s.key];});return '<div class="radar"><div class="tt">🎯 学科画像（本人 vs 班级平均）</div><svg viewBox="0 0 300 250" width="100%" height="250">'+grid+axis+poly(sv,'#2f7fb5','rgba(47,127,181,.18)')+poly(av,'#e08a3c','rgba(224,138,60,.12)')+'</svg><div class="lg"><span class="sw" style="background:#2f7fb5"></span>本人<span class="sw" style="background:#e08a3c"></span>班级平均</div></div>';}
-${analyze.toString()}${cheer.toString()}
-function spark(arr){if(!arr||arr.length<2)return '';var W=440,H=96,pad=12,mn=1e9,mx=-1e9;arr.forEach(function(x){if(x.total<mn)mn=x.total;if(x.total>mx)mx=x.total;});if(mn===mx){mn-=10;mx+=10;}var rng=(mx-mn)||1;var pts=arr.map(function(x,i){var xc=pad+i*(W-2*pad)/(arr.length-1);var yc=H-pad-(x.total-mn)/rng*(H-2*pad);return xc.toFixed(1)+','+yc.toFixed(1);});var poly='<polyline points="'+pts.join(' ')+'" fill="none" stroke="#2f7fb5" stroke-width="2"/>';var dots=pts.map(function(p){var q=p.split(',');return '<circle cx="'+q[0]+'" cy="'+q[1]+'" r="2.6" fill="#2f7fb5"/>';}).join('');var labels=arr.map(function(x){return x.name+' '+(x.total!=null?x.total:'—');}).join(' · ');return '<div class="trend"><div class="tt">📈 历次档案总分趋势</div><svg viewBox="0 0 '+W+' '+H+'" width="100%" height="'+H+'" preserveAspectRatio="none">'+poly+dots+'</svg><div class="tl">'+labels+'</div></div>';}function doq(){var v=document.getElementById('q').value.trim(),box=document.getElementById('res');if(!v){box.innerHTML='';return;}var rec=D.records.find(function(r){return r.name===v;});if(!rec){box.innerHTML='<div class="empty">未找到「'+v+'」，请核对姓名</div>';return;}var h='';h+='<div class="name">'+rec.name+'</div>';h+='<div class="rank">班级排名：'+(rec.clsRank?('第 '+rec.clsRank+' 名'):'—')+' / 共 '+D.classSize+' 人'+(D.gradeSize?(' · 全年级共 '+D.gradeSize+' 人'):'')+((rec.totalRank&&rec.totalRank!=='—')?(' · 年级排名：第 '+rec.totalRank+' 名'+(D.gradeSize?' / 共 '+D.gradeSize+' 人':'')):'')+'</div>';h+='<div class="big">主科总分 <b>'+rec.main+'</b>'+gr(rec.mainRank)+'</div>';h+='<div class="big">总分 <b>'+rec.total+'</b>'+gr(rec.totalRank)+'</div>';if(rec.elect!=='—'){h+='<div class="big">选科总分 <b>'+rec.elect+'</b>'+gr(rec.electRank)+'</div>';}h+='<table>';D.subjects.forEach(function(s){var sc=rec.scores[s.key],g=rec.gradeRank[s.key];h+='<tr><td>'+s.label+'</td><td>'+(sc==='—'?'—':sc)+'</td><td>'+(g&&g!=='—'?'年级第 '+g+' 名'+(D.gradeSize?' / 共'+D.gradeSize+'人':''):'—')+'</td></tr>';});h+='</table>';if(D.avg){h+='<div class="avg">本班各科均分：'+D.subjects.map(function(s){var v=D.avg[s.key];return s.label+' '+(v&&v>0?v:'—');}).join(' · ')+'</div>';}if(D.trend&&D.trend[rec.name]&&D.trend[rec.name].length>1){h+=spark(D.trend[rec.name]);}if(D.subjects&&D.subjects.length>=3){var mx=D.subjects.map(function(s){var m=0;D.records.forEach(function(r){var v=r.scores[s.key];if(v!==null&&v!=='—'&&!isNaN(v)){if(+v>m)m=+v;}});if(D.avg[s.key]&&+D.avg[s.key]>m)m=+D.avg[s.key];if(m<=0)m=100;return m;});h+=radarChart(D.subjects,rec,mx);}var an=analyze(rec,D.subjects);h+=an.html;h+='<div class="cheer"><div class="tt">老师的话</div>'+cheer(rec,D.subjects,an,D)+'</div>';box.innerHTML=h;}<\/script></body></html>`;
+    return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>${data.title} · 成绩查询</title><style>
+      *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+      body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei","Source Han Sans SC","Noto Sans CJK SC",sans-serif;color:#16293b;background:linear-gradient(150deg,#dbe8f7,#eaf5fd 42%,#dcefe8);background-attachment:fixed;display:flex;justify-content:center;padding:22px 14px;line-height:1.65}
+      .wrap{width:100%;max-width:520px;position:relative;z-index:2}      .blobs{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}      .blobs i{position:absolute;display:block;border-radius:50%;filter:blur(64px);opacity:.5}      .blobs .b1{width:380px;height:380px;left:-150px;top:-150px;background:radial-gradient(circle at 35% 35%,#8fc0f2,#5e9fe0 62%,rgba(94,159,224,0))}      .blobs .b2{width:340px;height:340px;right:-140px;top:-130px;background:radial-gradient(circle at 40% 40%,#8fdcc2,#4fbfa0 62%,rgba(79,191,160,0))}      .blobs .b3{width:320px;height:320px;right:-150px;bottom:-110px;background:radial-gradient(circle at 50% 50%,#b6a6dd,#8f7cc4 60%,rgba(143,124,196,0))}      .blobs .b4{width:240px;height:240px;left:-130px;bottom:-80px;background:radial-gradient(circle at 50% 50%,#f7c98f,#e8a45c 60%,rgba(232,164,92,0))}
+      .glass{background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.85);-webkit-backdrop-filter:blur(26px) saturate(190%);backdrop-filter:blur(26px) saturate(190%);box-shadow:0 14px 40px rgba(31,64,102,.16),0 2px 6px rgba(31,64,102,.06),inset 0 1px 0 rgba(255,255,255,.95);border-radius:18px}
+      .head{background:rgba(31,127,184,.88);color:#fff;padding:18px 20px;box-shadow:inset 0 -1px 0 rgba(255,255,255,.28),0 4px 14px rgba(31,127,184,.18)}
+      .head h2{margin:0;font-family:"Songti SC","STSong","SimSun","Noto Serif CJK SC","Source Han Serif SC",serif;font-size:23px;text-align:center;letter-spacing:2px;font-weight:700;line-height:1.4;text-shadow:0 1px 2px rgba(0,40,80,.22)}
+      .head p{margin:6px 0 0;font-size:13.5px;text-align:center;opacity:1;line-height:1.5;color:#eaf6ff;text-shadow:0 1px 1px rgba(0,40,80,.15)}
+      .box{margin-top:16px;padding:18px}
+      label{display:block;font-size:14px;color:#3d5a73;margin-bottom:7px;font-weight:600}
+      input{width:100%;padding:13px 14px;font-size:16px;border:1px solid rgba(120,150,180,.34);border-radius:12px;outline:none;background:rgba(255,255,255,.84);font-family:inherit;color:#16293b}
+      input:focus{border-color:#16699e;background:#fff;box-shadow:0 0 0 4px rgba(31,127,184,.14)}
+      input::placeholder{color:#8797a8}
+      button{margin-top:12px;width:100%;padding:14px;font-size:16px;font-weight:700;letter-spacing:2px;color:#fff;border:none;border-radius:12px;background:linear-gradient(120deg,#1f9bd0,#1f7fb8 55%,#25a08f);cursor:pointer;font-family:inherit;box-shadow:0 4px 12px rgba(31,127,184,.22);transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}button:active{transform:translateY(1px);filter:brightness(.96);box-shadow:0 2px 6px rgba(31,127,184,.2)}
+      .msg{font-size:14.5px;color:#b3372c;min-height:20px;text-align:center;margin-top:10px;font-weight:600}
+      .card{margin-top:16px;padding:18px;display:none}
+      .card.show{display:block}
+      .who{font-family:"Songti SC","STSong","SimSun","Noto Serif CJK SC","Source Han Serif SC",serif;font-size:23px;font-weight:700;margin-bottom:8px;color:#16293b}
+      .ranks{display:flex;gap:10px;margin-bottom:12px}
+      .rk{flex:1;background:linear-gradient(180deg,rgba(255,255,255,.84),rgba(238,247,255,.62));border:1px solid rgba(120,150,180,.24);border-radius:13px;padding:10px;text-align:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.92)}
+      .rk .n{font-size:23px;font-weight:700;color:#16699e;line-height:1.2;font-variant-numeric:tabular-nums}
+      .rk .l{font-size:13.5px;color:#4a6076;margin-top:3px;font-weight:600}
+      .total{display:flex;align-items:baseline;justify-content:space-between;margin:12px 0 6px}
+      .total .l{font-family:"Songti SC","STSong","SimSun","Noto Serif CJK SC","Source Han Serif SC",serif;font-size:15.5px;color:#3d5a73;font-weight:700}
+      .total .v{font-size:36px;font-weight:700;color:#16699e;line-height:1;font-variant-numeric:tabular-nums}
+      .rankbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+      .rankbar span{font-size:13.5px;color:#4a6076;background:rgba(255,255,255,.74);border:1px solid rgba(120,150,180,.2);border-radius:20px;padding:5px 11px}
+      .rankbar b{color:#16699e;font-size:16px;font-weight:700}
+      .big{font-size:15px;padding:7px 0;border-bottom:1px solid #e8eef4;color:#3d5a73}
+      .big b{font-size:20px;color:#16699e;margin:0 4px}
+      .gr{color:#b9681a;font-size:13.5px;font-weight:600}
+      .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+      table{width:100%;border-collapse:collapse;margin-top:10px;min-width:340px}
+      th{font-size:13px;color:#4a6076;font-weight:700;padding:8px 3px;border-bottom:1px solid rgba(120,150,180,.28);text-align:right;white-space:nowrap}
+      th:first-child{text-align:left}
+      td{padding:10px 3px;border-bottom:1px solid rgba(120,150,180,.16);text-align:right;font-size:15px;font-variant-numeric:tabular-nums}tbody tr:hover td{background:rgba(31,127,184,.04)}
+      td:first-child{text-align:left;color:#3d5a73;font-weight:600}
+      td.v{font-weight:700;font-size:16px;color:#16293b}
+      td.a{color:#5a6f85;font-size:13.5px}
+      td.g{color:#b9681a;font-size:13.5px;font-weight:600}
+      .lv{display:inline-block;padding:3px 9px;border-radius:8px;font-weight:700;font-size:13.5px}
+      .lv-优秀{background:#e3f4ea;color:#1f8a4c;border:1px solid #a8dcc0}
+      .lv-良好{background:#e5f0fb;color:#1f6fb0;border:1px solid #a9cdee}
+      .lv-中等{background:#fff2dc;color:#a9701a;border:1px solid #f0d09a}
+      .lv-再提升{background:#fdeaea;color:#b8453a;border:1px solid #f0b6b1}
+      .avg{margin-top:12px;font-size:13.5px;color:#4a6076;background:rgba(255,255,255,.74);border-radius:10px;padding:11px;line-height:1.75}
+      .note{margin-top:14px;color:#4a6076;font-size:13.5px;background:rgba(255,255,255,.74);border-radius:10px;padding:12px;white-space:pre-line;line-height:1.75}
+      .empty{color:#b3372c;font-size:15px;text-align:center;padding:14px;background:#fff;border-radius:12px;font-weight:600}
+      .trend,.radar,.analysis,.cheer{margin-top:14px;background:rgba(255,255,255,.74);border-radius:12px;padding:12px}
+      .tt{font-family:"Songti SC","STSong","SimSun","Noto Serif CJK SC","Source Han Serif SC",serif;font-size:15px;color:#16699e;font-weight:700;margin-bottom:6px;letter-spacing:.5px}
+      .tl{font-size:13px;color:#4a6076;margin-top:6px;line-height:1.75}
+      .analysis{font-size:14px;line-height:1.75}
+      .pos{color:#2e9e6b}.neg{color:#b9681a}
+      .cheer{background:rgba(255,247,232,.74);font-family:"Kaiti SC","STKaiti","KaiTi","楷体",serif;font-size:15px;line-height:1.85;color:#6b4f26}
+      .lg{font-size:13px;color:#4a6076;margin-top:4px}
+      .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 3px 0 8px;vertical-align:middle}
+      .foot{text-align:center;font-size:13px;color:#5a6f85;margin-top:20px;line-height:1.9}
+      @media(max-width:480px){body{padding:14px 10px}.wrap{max-width:100%}.box,.card{padding:16px 14px}.rk .n{font-size:21px}.total .v{font-size:32px}table{font-size:13.5px;min-width:315px}}
+    </style></head><body><div class="blobs"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i></div><div class="wrap">
+      <div class="head glass"><h2>${data.title} · 成绩查询</h2><p>请输入本人姓名和校考号 · 仅显示本班对应同学的成绩</p></div>
+      <div class="box glass">
+        <label for="nm">学生姓名</label><input id="nm" placeholder="请输入学生姓名" autocomplete="off">
+        <label for="no" style="margin-top:11px">校考号</label><input id="no" inputmode="numeric" maxlength="12" placeholder="8 位校考号" autocomplete="off">
+        <button id="go">查 询</button><div class="msg" id="msg"></div>
+      </div>
+      <div class="card glass" id="res"></div>
+      <div class="foot">校考号见班级群文件《高一10班学生校考号》<br>成绩如有疑问，请联系班主任核实</div>
+    </div>
+    <script>
+      var D=JSON.parse(decodeURIComponent(escape(atob("${b64}"))));D.avg=D.avg||{};D.__stat=D.__stat||{};
+      function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+      function gr(t){return t&&t!=='—'?'<span class="gr"> 年级第 '+t+' 名'+(D.gradeSize?' / 共 '+D.gradeSize+' 人':'')+'</span>':'';}
+      function radarChart(subs,rec,maxBySubj){var N=subs.length,cx=150,cy=120,R=82;var ang=function(i){return -Math.PI/2+i*2*Math.PI/N;};var pt=function(i,r){return [cx+r*Math.cos(ang(i)),cy+r*Math.sin(ang(i))];};var grid='';for(var g=1;g<=4;g++){var rr=R*g/4,ps=[];for(var i=0;i<N;i++){var q=pt(i,rr);ps.push(q[0].toFixed(1)+','+q[1].toFixed(1));}grid+='<polygon points="'+ps.join(' ')+'" fill="none" stroke="#dfe7ef" stroke-width="1"/>';}var axis='';for(var i=0;i<N;i++){var p=pt(i,R),lp=pt(i,R+13);axis+='<line x1="'+cx+'" y1="'+cy+'" x2="'+p[0].toFixed(1)+'" y2="'+p[1].toFixed(1)+'" stroke="#eef3f7" stroke-width="1"/>';axis+='<text x="'+lp[0].toFixed(1)+'" y="'+lp[1].toFixed(1)+'" font-size="10" fill="#5b6b7c" text-anchor="middle">'+subs[i].label+'</text>';}var poly=function(vals,color,fillc){var ps=[];for(var i=0;i<N;i++){var v=(vals[i]!=null&&vals[i]!=='—')?+vals[i]:0;var r2=R*Math.min(1,v/maxBySubj[i]);var q=pt(i,r2);ps.push(q[0].toFixed(1)+','+q[1].toFixed(1));}return '<polygon points="'+ps.join(' ')+'" fill="'+fillc+'" stroke="'+color+'" stroke-width="2"/>';};var sv=subs.map(function(s){return rec.scores[s.key];});var av=subs.map(function(s){return D.avg[s.key]>0?Math.ceil(D.avg[s.key]):0;});return '<div class="radar"><div class="tt">🎯 学科画像（本人 vs 班级平均）</div><svg viewBox="0 0 300 250" width="100%" height="250">'+grid+axis+poly(sv,'#2f7fb5','rgba(47,127,181,.18)')+poly(av,'#e08a3c','rgba(224,138,60,.12)')+'</svg><div class="lg"><span class="sw" style="background:#2f7fb5"></span>本人<span class="sw" style="background:#e08a3c"></span>班级平均</div></div>';}
+      ${analyze.toString()}${cheer.toString()}
+      function spark(arr){if(!arr||arr.length<2)return '';var W=440,H=96,pad=12,mn=1e9,mx=-1e9;arr.forEach(function(x){if(x.total<mn)mn=x.total;if(x.total>mx)mx=x.total;});if(mn===mx){mn-=10;mx+=10;}var rng=(mx-mn)||1;var pts=arr.map(function(x,i){var xc=pad+i*(W-2*pad)/(arr.length-1);var yc=H-pad-(x.total-mn)/rng*(H-2*pad);return xc.toFixed(1)+','+yc.toFixed(1);});var poly='<polyline points="'+pts.join(' ')+'" fill="none" stroke="#2f7fb5" stroke-width="2"/>';var dots=pts.map(function(p){var q=p.split(',');return '<circle cx="'+q[0]+'" cy="'+q[1]+'" r="2.6" fill="#2f7fb5"/>';}).join('');var labels=arr.map(function(x){return x.name+' '+(x.total!=null?x.total:'—');}).join(' · ');return '<div class="trend"><div class="tt">📈 历次档案总分趋势</div><svg viewBox="0 0 '+W+' '+H+'" width="100%" height="'+H+'" preserveAspectRatio="none">'+poly+dots+'</svg><div class="tl">'+labels+'</div></div>';}
+      function doq(){
+        var n=document.getElementById('nm').value.trim(), no=document.getElementById('no').value.trim();
+        var box=document.getElementById('res'), msg=document.getElementById('msg');
+        msg.textContent=''; box.className='card glass';
+        if(!n||!no){ msg.textContent='请输入姓名和校考号'; return; }
+        var rec=D.records.find(function(r){return r.name===n && String(r.examNo||'')===no;});
+        if(!rec){ box.innerHTML='<div class="empty">姓名或校考号不正确，请核对后重试</div>'; box.classList.add('show'); return; }
+        var st=D.__stat, h='';
+        h+='<div class="who">'+esc(rec.name)+'</div>';
+        h+='<div class="ranks">';
+        h+='<div class="rk"><div class="n">'+(rec.clsRank||'—')+'</div><div class="l">班级排名 / 共 '+D.classSize+' 人</div></div>';
+        h+='<div class="rk"><div class="n">'+((rec.totalRank&&rec.totalRank!=='—')?rec.totalRank:'—')+'</div><div class="l">年级排名'+(D.gradeSize?' / 共 '+D.gradeSize+' 人':'')+'</div></div>';
+        h+='</div>';
+        h+='<div class="total"><span class="l">总分</span><span class="v">'+(rec.total==null?'—':rec.total)+'</span></div>';
+        h+='<div class="rankbar"><span>班级均分 <b>'+(st.totalAvg>0?Math.ceil(st.totalAvg):(st.totalAvg||'—'))+'</b></span><span>班级最高 <b>'+(st.totalMax||'—')+'</b></span><span>超过班级 <b>'+(rec.__totalPct?('前 '+rec.__totalPct+'%'):'—')+'</b></span></div>';
+        if(rec.main&&rec.main!=='—')h+='<div class="big">主科总分 <b>'+rec.main+'</b>'+gr(rec.mainRank)+'</div>';
+        if(rec.elect&&rec.elect!=='—')h+='<div class="big">选科总分 <b>'+rec.elect+'</b>'+gr(rec.electRank)+'</div>';
+        h+='<div class="tw"><table><thead><tr><th>科目</th><th>分数</th><th>班均</th><th>最高</th><th>班内等级</th><th>年级排名</th></tr></thead><tbody>';
+        D.subjects.forEach(function(s){
+          var v=rec.scores[s.key], g=rec.gradeRank[s.key], mx=(st.subjMax||{})[s.key], av=D.avg[s.key]>0?Math.ceil(D.avg[s.key]):D.avg[s.key], p=(rec.__pct||{})[s.key];
+          h+='<tr><td>'+esc(s.label)+'</td><td class="v">'+(v==null||v==='—'?'—':v)+'</td><td class="a">'+(av>0?av:'—')+'</td><td class="a">'+(mx||'—')+'</td><td class="g">'+(rec.__grade&&rec.__grade[s.key]?('<span class="lv lv-'+rec.__grade[s.key]+'">'+rec.__grade[s.key]+'</span>'):'—')+'</td><td class="g">'+(g&&g!=='—'?('第 '+g+' 名'):'—')+'</td></tr>';
+        });
+        h+='</tbody></table></div>';
+        h+='<div class="avg" style="margin-top:8px">班内等级说明：优秀（本班前 15%）· 良好（15%～40%）· 中等（40%～70%）· 再提升（70% 以后）。等级按本班该科成绩位次划定，只显示等第、不显示精确名次，仅供本班同学横向比较。</div>';
+        if(D.avg){h+='<div class="avg">本班各科均分：'+D.subjects.map(function(s){var v=D.avg[s.key];return s.label+' '+(v&&v>0?Math.ceil(v):'—');}).join(' · ')+'</div>';}
+        if(D.trend&&D.trend[rec.name]&&D.trend[rec.name].length>1)h+=spark(D.trend[rec.name]);
+        if(D.subjects&&D.subjects.length>=3){ var mx=D.subjects.map(function(s){return (st.subjMax||{})[s.key]||100;}); h+=radarChart(D.subjects,rec,mx); }
+        var an=analyze(rec,D.subjects); h+=an.html;
+        h+='<div class="cheer"><div class="tt">老师的话</div>'+cheer(rec,D.subjects,an,D)+'</div>';
+        box.innerHTML=h; box.classList.add('show');
+      }
+      document.getElementById('go').onclick=doq;
+      document.getElementById('nm').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();document.getElementById('no').focus();}});
+      document.getElementById('no').addEventListener('keydown',function(e){if(e.key==='Enter')doq();});
+    <\/script></body></html>`;
   }
 /* 顶层 analyze/cheer：工作台推送评语与生成查分页共用同一份源码（模板中用 toString() 注入） */
-function analyze(rec,subs){var arr=[];subs.forEach(function(s){var sv=rec.scores[s.key],av=D.avg[s.key];if(sv!==null&&sv!=='—'&&!isNaN(sv)&&av!=null&&av>0){arr.push({s:s.label,diff:Math.round((+sv-+av)*10)/10});}});arr.sort(function(a,b){return b.diff-a.diff;});var strong=arr.filter(function(x){return x.diff>0;}).slice(0,2);var weak=arr.filter(function(x){return x.diff<0;}).slice(-2).reverse();var html='<div class="tt">📊 学科分析（相比班级平均）</div>';if(strong.length){html+='<div class="pos">👍 优势学科：'+strong.map(function(x){return x.s+'（+'+(x.diff>0?x.diff:0)+'）';}).join('、')+'</div>';}if(weak.length){html+='<div class="neg">💡 提升空间：'+weak.map(function(x){return x.s+'（'+(x.diff)+'）';}).join('、')+'</div>';}if(!strong.length&&!weak.length){html+='<div>本次暂无充分学科对比数据。</div>';}return {strong:strong,weak:weak,html:html};}
+function analyze(rec,subs){var arr=[];subs.forEach(function(s){var sv=rec.scores[s.key],av=D.avg[s.key]>0?Math.ceil(D.avg[s.key]):D.avg[s.key];if(sv!==null&&sv!=='—'&&!isNaN(sv)&&av!=null&&av>0){arr.push({s:s.label,diff:Math.round(+sv-+av)});}});arr.sort(function(a,b){return b.diff-a.diff;});var strong=arr.filter(function(x){return x.diff>0;}).slice(0,2);var weak=arr.filter(function(x){return x.diff<0;}).slice(-2).reverse();var html='<div class="tt">📊 学科分析（相比班级平均）</div>';if(strong.length){html+='<div class="pos">👍 优势学科：'+strong.map(function(x){return x.s+'（+'+(x.diff>0?x.diff:0)+'）';}).join('、')+'</div>';}if(weak.length){html+='<div class="neg">💡 提升空间：'+weak.map(function(x){return x.s+'（'+(x.diff)+'）';}).join('、')+'</div>';}if(!strong.length&&!weak.length){html+='<div>本次暂无充分学科对比数据。</div>';}return {strong:strong,weak:weak,html:html};}
 function cheer(rec,subs,an,D){
   if(D.comments&&D.comments[rec.name]&&String(D.comments[rec.name]).trim())return String(D.comments[rec.name]).trim();
   var tr=D.trend&&D.trend[rec.name];
@@ -3327,14 +3452,14 @@ function cheer(rec,subs,an,D){
   function gqCommentCount(){ const el=document.getElementById('gqCommentCnt'); if(!el)return; const c=compute(); const cls=c.clsName&&c.clsName!=='（全部）'?c.clsName:(S.homeroomCls||''); const M=(S.stuComments||{})[cls]||{}; const k=Object.keys(M).filter(n=>M[n]).length; el.textContent=k?('已填 '+k+' 人'):''; }
   /* ===== 家长查分链接 + 生成即自动推送（工作台导入成绩→查分网页直接可查，无需另行上传） ===== */
   let gqLastData=null,gqLastName='',gqLastCls='';
-  const DEFAULT_QUERY_LINK='https://1786ee0fb8ca4076bf198676b5f83c12.app.workbuddy.host';
+  const DEFAULT_QUERY_LINK=''; /* 旧查分站已停用；推送站网址请在「家长查分链接」自行填写 */
   const CHAFEN_PW='chafen2026';
   const qLink=()=>S.queryLink||DEFAULT_QUERY_LINK;
   function gqPushToSite(data,c){
     try{
       const url=(qLink()||'').replace(/\/+$/,'');
       const students=(data.records||[]).map(function(r){
-        return {name:r.name,cls:(c&&c.clsName)||'',
+        return {name:r.name,examNo:String(r.examNo||"").trim(),cls:(c&&c.clsName)||"",
           total:(r.total==null||r.total==='—')?null:r.total,
           clsRank:r.clsRank||null,clsSize:(data.classSize||null),
           gradeRank:(r.totalRank==null||r.totalRank==='—')?null:r.totalRank,
@@ -3532,14 +3657,24 @@ function gbArchiveFromCompute(c, opts){
 }
 
 function gbExamTotals(ex){
-  /* 只把真正的分数列计入总分：排除姓名/学号/学籍/门数/班级/总分等非科目列（旧数据免重导自动修正） */
+  /* 总分计算（2026-12-02 修复总分虚高，如 1289）：
+     ① 若导入表里本身带「总分」列（存在 ex.totalKey），优先直接用它——最权威；
+     ② 否则只累加真正的科目列，排除总分/主科/选科/排名/水平/学号/门数等汇总与非分数列；
+     ③ 单科异常值（<0 或 >300）跳过，总分 >1500 视为异常不采信。 */
   const subj = (ex.subjects || []).filter(s=>!isNonSubjectHead(s));
+  const tk = ex.totalKey && !isNonSubjectHead(ex.totalKey) ? ex.totalKey : null;
   const m = {};
   (gbRosterOf(ex.cls)||[]).forEach(st=>{
     const sc = (ex.rows && ex.rows[st.id]) || {};
-    let t=0,n=0;
-    subj.forEach(sj=>{ const v=sc[sj]; if(v!=null && v!=='' && isFinite(+v) && +v>=0 && +v<=300){ t+=+v; n++; } });
-    if(n>0) m[st.id] = { tot:t };
+    let t=null, n=0;
+    if(tk && sc[tk]!=null && sc[tk]!=='' && isFinite(+sc[tk]) && +sc[tk]>0 && +sc[tk]<=1500){
+      t = +sc[tk]; n = subj.length;
+    } else {
+      let sum=0;
+      subj.forEach(sj=>{ const v=sc[sj]; if(v!=null && v!=='' && isFinite(+v) && +v>=0 && +v<=300){ sum+=+v; n++; } });
+      if(n>0 && sum<=1500) t=sum;
+    }
+    if(t!=null) m[st.id] = { tot:t };
   });
   const arr = Object.entries(m).sort((a,b)=> b[1].tot - a[1].tot);
   arr.forEach((e,i)=>{ e[1].rank = i+1; });
@@ -3555,13 +3690,15 @@ function mapGradesToBook(rows, cls){
   if(!headers.some(h=>/姓名|名字|学号|编号/.test(String(h==null?'':h)))){ toast('成绩表第一行需为表头，含「姓名/学号」及各科列'); return; }
   const iName = findCol(headers,'姓名|名字');
   const iNo = findCol(headers,'学号|编号|考号|准考|考籍|学籍|座号|座位号|序号|证件号');
+  const iTotal = findCol(headers,'总\\s*分|合计|总计');
+  const totalKey = iTotal>=0 ? String(headers[iTotal]==null?'':headers[iTotal]).trim() : null;
   const subj = headers.map((h,i)=>({ h:String(h==null?'':h).trim(), i }))
     .filter(o=> o.i!==iName && o.i!==iNo && o.h && !isNonSubjectHead(o.h));
   if(!subj.length){ toast('成绩表需要科目列（如 语文/数学）'); return; }
   S.gbRoster = S.gbRoster || {}; if(!S.gbRoster[cls]) S.gbRoster[cls]=[];
   const roster = S.gbRoster[cls];
   const findOrCreate=(nm,no)=>{ nm=String(nm||'').trim(); const st=roster.find(x=>x.name===nm); if(st) return st; const o={id:uid(),name:nm,no:no||''}; roster.push(o); return o; };
-  const ex = { id:uid(), name:pname, date:pend.date||todayStr(), pass:60, excel:90, subjects:subj.map(o=>o.h), cls:cls, rows:{} };
+  const ex = { id:uid(), name:pname, date:pend.date||todayStr(), pass:60, excel:90, subjects:subj.map(o=>o.h), cls:cls, rows:{}, totalKey:totalKey };
   let n=0;
   rows.slice(1).forEach(r=>{
     const nm = iName>=0 ? String(r[iName]||'').trim() : '';
@@ -3569,6 +3706,7 @@ function mapGradesToBook(rows, cls){
     const no = iNo>=0 ? String(r[iNo]||'').trim() : '';
     const st = findOrCreate(nm,no);
     const o={}; subj.forEach(s=>{ const v=String(r[s.i]==null?'':r[s.i]).trim(); if(v!=='') o[s.h]=+v; });
+    if(iTotal>=0){ const tv=String(r[iTotal]==null?'':r[iTotal]).trim(); if(tv!=='' && isFinite(+tv)) o[totalKey]=+tv; }
     ex.rows[st.id]=o; n++;
   });
   S.gradeBook = S.gradeBook || { exams:[] };
@@ -3586,7 +3724,11 @@ function gqGradeSize(){ var el=(typeof document!=='undefined')?document.getEleme
 function gbExamToQuery(ex){
   const subs=ex.subjects||[];
   const records=[];
-  Object.keys(ex.rows).forEach(stuId=>{ const st=S.roster.find(x=>x.id===stuId); if(!st) return; const o=ex.rows[stuId]; const scores={}; subs.forEach(s=>{ scores[s]=(o[s]!=null)?o[s]:'—'; }); const total=subs.reduce((a,s)=>a+((o[s]!=null)?o[s]:0),0); records.push({name:st.name,clsRank:0,scores:scores,gradeRank:{},main:'—',mainRank:'—',elect:'—',electRank:'—',total:total,totalRank:'—'}); });
+  Object.keys(ex.rows).forEach(stuId=>{ const st=S.roster.find(x=>x.id===stuId); if(!st) return; const o=ex.rows[stuId]; const scores={}; subs.forEach(s=>{ scores[s]=(o[s]!=null)?o[s]:'—'; });
+    const realSubs=subs.filter(s=>!isNonSubjectHead(s));
+    const declared=(ex.totalKey && o[ex.totalKey]!=null && isFinite(+o[ex.totalKey]))?+o[ex.totalKey]:null;
+    const total=(declared!=null && declared<=1500)?declared:realSubs.reduce((a,s)=>a+((o[s]!=null && isFinite(+o[s]) && +o[s]>=0 && +o[s]<=300)?+o[s]:0),0);
+    records.push({name:st.name,clsRank:0,scores:scores,gradeRank:{},main:'—',mainRank:'—',elect:'—',electRank:'—',total:total,totalRank:'—'}); });
   const classSize=records.length;
   { const _tot=records.map(r=>r.total),_srt=_tot.slice().sort((a,b)=>b-a),_rk={};let _r=0,_l=null;    _srt.forEach((t,i)=>{ if(t!==_l){_r=i+1;_l=t;} _rk[t]=_r; });    records.forEach(r=>{ r.clsRank=_rk[r.total]||0; }); }
   const avg={}; subs.forEach(s=>{ const sum=records.reduce((a,r)=>a+((r.scores[s]!=null&&r.scores[s]!=='—')?r.scores[s]:0),0); avg[s]=classSize?Math.ceil(sum/classSize):0; });
@@ -3713,12 +3855,12 @@ function gbRenderStudent(){
   if(present.length){ const last=present[present.length-1], ex=last.ex, subs=ex.subjects||[];
     if(subs.length>=3){ const tots=gbExamTotals(ex), ids=Object.keys(tots);
       const cMax=subs.map(sj=>Math.max(1,Math.max.apply(null, ids.map(id=>{const sc=(ex.rows&&ex.rows[id])||{}; return sc[sj]!=null?+sc[sj]:0;}))));
-      const cAvg=subs.map(sj=>{ let sm=0,n=0; ids.forEach(id=>{const sc=(ex.rows&&ex.rows[id])||{}; if(sc[sj]!=null){sm+=+sc[sj];n++;}}); return n?sm/n:0; });
+      const cAvg=subs.map(sj=>{ let sm=0,n=0; ids.forEach(id=>{const sc=(ex.rows&&ex.rows[id])||{}; if(sc[sj]!=null){sm+=+sc[sj];n++;}}); return n?Math.ceil(sm/n):0; });
       const sv=subs.map(sj=> last.sc[sj]!=null?+last.sc[sj]:0);
       radar='<div class="gb-grid2"><div><div class="gb-sub">学科画像（最近一次 · 本人 vs 班级平均，按各科最高分归一）</div>'
         +gbRadar(subs,[{name:st.name,color:'#2f7fb5',values:sv.map((v,i)=>v/cMax[i])},{name:'班级平均',color:'#e08a3c',values:cAvg.map((v,i)=>v/cMax[i])}])
         +'</div><div><div class="gb-sub">各科对比（最近一次）</div><table class="tbl"><thead><tr><th>科目</th><th class="ctr">本人</th><th class="ctr">班级均</th><th class="ctr">差值</th></tr></thead><tbody>'
-        +subs.map((sj,i)=>{const dv=sv[i]-cAvg[i]; return '<tr><td>'+esc(sj)+'</td><td class="ctr">'+sv[i]+'</td><td class="ctr">'+(Math.round(cAvg[i]*10)/10)+'</td><td class="ctr" style="color:'+(dv>=0?'#2e9e6b':'#d9534f')+'">'+(dv>=0?'+':'')+(Math.round(dv*10)/10)+'</td></tr>';}).join('')
+        +subs.map((sj,i)=>{const dv=Math.round(sv[i]-cAvg[i]); return '<tr><td>'+esc(sj)+'</td><td class="ctr">'+sv[i]+'</td><td class="ctr">'+cAvg[i]+'</td><td class="ctr" style="color:'+(dv>=0?'#2e9e6b':'#d9534f')+'">'+(dv>=0?'+':'')+dv+'</td></tr>';}).join('')
         +'</tbody></table></div></div>';
     } }
   let sum='';
@@ -3840,7 +3982,7 @@ function gbOpenImport(){
 function initGradeArchive(){
   if(!S.gradeBook) S.gradeBook={exams:[]};
   if(!S.gbRoster) S.gbRoster={};
-  // 迁移：清理历史考试中误存为科目的非分数列（总分/姓名/学号/学籍/门数/班级等），自动修正旧档案"水平8000多"的错误
+  // 迁移：清理历史考试中误存为科目的非分数列（总分/主科/选科/水平/排名/姓名/学号/学籍/门数/班级等），自动修正旧档案总分虚高的错误
   (S.gradeBook.exams||[]).forEach(e=>{ if(!e||!e.subjects)return; const bad=e.subjects.filter(isNonSubjectHead); if(bad.length){ e.subjects=e.subjects.filter(s=>!isNonSubjectHead(s)); if(e.rows)Object.keys(e.rows).forEach(sid=>{ const o=e.rows[sid]||{}; bad.forEach(k=>delete o[k]); }); save(); } });
   if(!S.homeroomCls) S.homeroomCls='高一10班';
   if(!S.taughtCls) S.taughtCls=['高一1班','高一10班'];

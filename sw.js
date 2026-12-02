@@ -1,4 +1,4 @@
-const CACHE = 'wb-cache-v13';
+const CACHE = 'wb-cache-v22';
 const ASSETS = [
   './',
   './index.html',
