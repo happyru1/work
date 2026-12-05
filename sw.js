@@ -1,4 +1,4 @@
-const CACHE = 'wb-cache-v22';
+const CACHE = 'wb-cache-v27';
 const ASSETS = [
   './',
   './index.html',
@@ -6,8 +6,7 @@ const ASSETS = [
   './icon-192.png',
   './icon-512.png',
   './icon-maskable-512.png',
-  './supabase.min.js',
-  './xlsx.full.min.js'
+  './supabase.min.js'
 ];
 
 self.addEventListener('install', e => {
